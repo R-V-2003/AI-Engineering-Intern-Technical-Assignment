@@ -842,36 +842,6 @@ HTML_TEMPLATE = """<!doctype html>
           refDetails.appendChild(refContent);
           bubble.appendChild(refDetails);
         }
-
-        const jsonDetails = document.createElement("details");
-        jsonDetails.className = "ref-box";
-        const jsonSummary = document.createElement("summary");
-        jsonSummary.textContent = "Structured JSON Output";
-        jsonDetails.appendChild(jsonSummary);
-
-        const jsonContent = document.createElement("div");
-        jsonContent.className = "ref-content";
-        const wrap = document.createElement("div");
-        wrap.className = "json-wrap";
-
-        const copyBtn = document.createElement("button");
-        copyBtn.type = "button";
-        copyBtn.className = "copy-btn";
-        copyBtn.textContent = "Copy";
-        const jsonText = JSON.stringify(resp, null, 2);
-        copyBtn.onclick = () => {
-          navigator.clipboard.writeText(jsonText);
-          copyBtn.textContent = "Copied!";
-          setTimeout(() => { copyBtn.textContent = "Copy"; }, 1200);
-        };
-        wrap.appendChild(copyBtn);
-
-        const pre = document.createElement("pre");
-        pre.textContent = jsonText;
-        wrap.appendChild(pre);
-        jsonContent.appendChild(wrap);
-        jsonDetails.appendChild(jsonContent);
-        bubble.appendChild(jsonDetails);
       }
 
       row.appendChild(bubble);

@@ -87,7 +87,6 @@ with st.sidebar:
     for policy in chatbot.loaded_policies:
         st.success(f"Loaded: {policy}")
     st.write(f"Indexed chunks: **{len(chatbot.retriever.chunks)}**")
-    show_json = st.toggle("Show structured JSON", value=False)
     if st.button("Reset Conversation", use_container_width=True):
         chatbot.reset_conversation()
         st.session_state.messages = []
@@ -107,14 +106,12 @@ for msg in st.session_state.messages:
         st.markdown(msg["content"])
         if msg["role"] == "assistant":
             if not msg.get("is_supported", True):
-                st.caption("Status: Not available in policy documents (`is_supported: false`)")
+                st.caption("Status: Not available in policy documents")
             if msg.get("source_quote"):
                 with st.expander("View Policy Reference"):
                     if msg.get("policy_references"):
                         st.caption(" • ".join(msg["policy_references"]))
                     st.markdown(f"> {msg['source_quote']}")
-            if show_json and msg.get("structured_json"):
-                st.json(msg["structured_json"])
 
 prompt = st.chat_input("Ask a question about Drive-Safe Essential or Comprehensive...")
 if not prompt and st.session_state.queued_prompt:
@@ -133,17 +130,13 @@ if prompt:
         st.markdown(resp.reply)
 
         if not resp.is_supported:
-            st.caption("Status: Not available in policy documents (`is_supported: false`)")
+            st.caption("Status: Not available in policy documents")
 
         if resp.source_quote:
             with st.expander("View Policy Reference"):
                 if verified.policy_references:
                     st.caption(" • ".join(verified.policy_references))
                 st.markdown(f"> {resp.source_quote}")
-
-        structured_dict = resp.model_dump()
-        if show_json:
-            st.json(structured_dict)
 
     st.session_state.messages.append(
         {
@@ -152,6 +145,5 @@ if prompt:
             "source_quote": resp.source_quote,
             "is_supported": resp.is_supported,
             "policy_references": verified.policy_references,
-            "structured_json": structured_dict,
         }
     )
