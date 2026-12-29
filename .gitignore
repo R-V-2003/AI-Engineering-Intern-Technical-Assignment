@@ -1,0 +1,14 @@
+# Ignore environment & secrets
+.env
+*.env.local
+
+# Ignore Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Ignore generated logs & test outputs (remove if committing test logs for submission)
+.pytest_cache/
