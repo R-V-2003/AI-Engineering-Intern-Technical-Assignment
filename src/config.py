@@ -45,18 +45,33 @@ def get_settings() -> Settings:
         kp = Path(raw_knowledge_file)
         knowledge_path = kp if kp.is_absolute() else BASE_DIR / kp
 
+    raw_provider = os.getenv("LLM_PROVIDER", "").strip().lower()
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+
+    if not raw_provider:
+        if groq_key:
+            raw_provider = "groq"
+        elif gemini_key:
+            raw_provider = "gemini"
+        elif openai_key:
+            raw_provider = "openai"
+        else:
+            raw_provider = "gemini"
+
     return Settings(
-        llm_provider=os.getenv("LLM_PROVIDER", "gemini").strip().lower(),
-        gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
+        llm_provider=raw_provider,
+        gemini_api_key=gemini_key,
         gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip(),
-        openai_api_key=os.getenv("OPENAI_API_KEY", "").strip(),
+        openai_api_key=openai_key,
         openai_model=os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip(),
-        groq_api_key=os.getenv("GROQ_API_KEY", "").strip(),
-        groq_model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip(),
+        groq_api_key=groq_key,
+        groq_model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b").strip(),
         ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").strip().rstrip("/"),
         ollama_model=os.getenv("OLLAMA_MODEL", "llama3.1").strip(),
         data_dir=data_path,
         knowledge_file=knowledge_path,
-        top_k_chunks=max(1, int(os.getenv("TOP_K_CHUNKS", "6"))),
+        top_k_chunks=max(1, int(os.getenv("TOP_K_CHUNKS", "4"))),
         max_history_turns=max(1, int(os.getenv("MAX_HISTORY_TURNS", "8"))),
     )

@@ -29,10 +29,22 @@ app.secret_key = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(24)
 _SETTINGS = get_settings()
 _CHUNKS, _POLICIES = load_policy_corpus(_SETTINGS.data_dir, knowledge_file=_SETTINGS.knowledge_file)
 _RETRIEVER = PolicyRetriever(_CHUNKS)
-_LLM = create_llm_client(_SETTINGS)
+_LLM = None
+_LLM_LOCK = Lock()
 
 _SESSIONS: dict[str, ConversationMemory] = {}
 _SESSIONS_LOCK = Lock()
+
+
+def _get_llm():
+    """Lazily initialize the LLM client so the web server boots cleanly even before env keys are set."""
+    global _LLM
+    if _LLM is not None:
+        return _LLM
+    with _LLM_LOCK:
+        if _LLM is None:
+            _LLM = create_llm_client(get_settings())
+        return _LLM
 
 MANDATORY_PROMPTS = [
     ("Turn 1 · 1600cc Deductible", "Hi, I have a 1600cc car. What will my compulsory deductible be?"),
@@ -70,7 +82,7 @@ def _get_session_memory() -> ConversationMemory:
 def _build_chatbot() -> PolicyChatbot:
     return PolicyChatbot(
         retriever=_RETRIEVER,
-        llm=_LLM,
+        llm=_get_llm(),
         memory=_get_session_memory(),
         loaded_policies=_POLICIES,
         top_k=_SETTINGS.top_k_chunks,
@@ -949,6 +961,11 @@ def index():
     )
 
 
+@app.get("/health")
+def health():
+    return jsonify({"status": "ok", "policies": _POLICIES, "chunks": len(_CHUNKS)})
+
+
 @app.post("/api/chat")
 def api_chat():
     payload = request.get_json(silent=True) or {}
@@ -956,8 +973,12 @@ def api_chat():
     if not message:
         return jsonify({"error": "Message cannot be empty."}), 400
 
-    bot = _build_chatbot()
-    verified = bot.ask(message)
+    try:
+        bot = _build_chatbot()
+        verified = bot.ask(message)
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 500
+
     return jsonify(
         {
             "structured_response": verified.response.model_dump(),
@@ -975,5 +996,6 @@ def api_reset():
 
 
 if __name__ == "__main__":
+    host = os.getenv("HOST", "0.0.0.0")
     port = int(os.getenv("PORT", "5000"))
-    app.run(host="127.0.0.1", port=port, debug=False)
+    app.run(host=host, port=port, debug=False)

@@ -229,6 +229,10 @@ class PolicyPipelineTests(unittest.TestCase):
             self.assertEqual(home.status_code, 200)
             self.assertIn(b"View Policy Reference", home.data)
 
+            health = client.get("/health")
+            self.assertEqual(health.status_code, 200)
+            self.assertEqual(health.get_json()["status"], "ok")
+
             chat = client.post("/api/chat", json={"message": "Hi, I have a 1600cc car. What will my compulsory deductible be?"})
             self.assertEqual(chat.status_code, 200)
             payload = chat.get_json()
