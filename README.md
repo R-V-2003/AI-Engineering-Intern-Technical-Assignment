@@ -8,8 +8,8 @@ A grounded conversational AI assistant that reads the **Drive-Safe Essential** a
 
 ## Live Deployment
 
-- **Live App URL:** _Add your deployed URL here after completing the [Deployment Guide](#deployment-guide-backend--frontend) (e.g., `https://<your-app>.onrender.com` or `https://<your-app>.streamlit.app`)_
-- **GitHub Repository:** `https://github.com/R-V-2003/AI-Engineering-Intern-Technical-Assignment`
+- **Live App URL:** https://ai-engineering-intern-technical.onrender.com/
+- **GitHub Repository:** https://github.com/R-V-2003/AI-Engineering-Intern-Technical-Assignment
 
 ---
 
